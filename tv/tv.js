@@ -1,6 +1,6 @@
 /* Défi des sommets : écran TV. Adresse normale : données du club. Avec ?demo : exemple, les 14 montagnes à la suite. */
 (function () {
-  var $ = function (i) { return document.getElementById(i); }, W = 1920, H = 1080, demo = /[?&]demo/.test(location.search), A = Ascension($('asc'), { racine: '../visuel/' }), D = null, I = null, G = [], ordre = [], pas = 0, page = 0, tour = 0, fil = $('fil'), PAR = 18, horloge = 0, vuJusqua = 0, connu = null, neufs = [];
+  var $ = function (i) { return document.getElementById(i); }, W = 1920, H = 1080, demo = /[?&]demo/.test(location.search), A = Ascension($('asc'), { racine: '../visuel/' }), D = null, I = null, G = [], ordre = [], pas = 0, page = 0, tour = 0, fil = $('fil'), PAR = 18, horloge = 0, connu = null, neufs = [], direct = false;
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }, fr = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, '\u00a0'); };
   var txt = function (k, v) { document.querySelector('[data-t=' + k + ']').textContent = v; };
   var DUREE = { meilleurs: 12000, tous: 10000 };
@@ -24,23 +24,24 @@
     G = d.participants.slice(); if (d.anonymes && d.anonymes.nombre) G.push({ pseudo: d.anonymes.nombre === 1 ? '1 grimpeur discret' : d.anonymes.nombre + ' grimpeurs discrets', total: d.anonymes.total, anon: 1 });
     var f = d.recents.map(function (r) { return '<span><b>' + esc(r.pseudo || 'Un adhérent') + '</b> +' + fr(r.metres) + ' m ' + (r.machine === 'TAPIS' ? 'au tapis' : 'à l\'escalier') + '</span>'; }).join('') || '<span><b>Tapis incliné ou escalier</b> : chaque mètre fait monter la cordée</span>'; while (f.length < 1100) f += f; if (fil.contenu !== f) { fil.contenu = f; fil.innerHTML = f + f; fil.style.animationDuration = Math.max(20, fil.offsetWidth / 2 / 75) + 's'; }
     var a = d.dernier && new Date(d.dernier.le).getTime() > Date.now() - 48 * 3600e3; if (a) { var c = L[d.dernier.ordre - 1], su = L[d.dernier.ordre]; txt('fin', c.nom + ', ' + fr(c.altitude) + ' m'); txt('suite', su ? 'Prochain départ : ' + su.nom + ', ' + fr(su.altitude) + ' m' : 'Le club a conquis les 14 sommets !'); }
-    d.recents.forEach(function (r) { vuJusqua = Math.max(vuJusqua, new Date(r.le).getTime()); }); ordre = ['montagne', 'cordee'].concat(a ? ['arrivee'] : [], ['sommets'], d.participants.length ? ['meilleurs', 'tous'] : []); }
+    if (!demo) neufs = neufs.concat(A.nouveautes(d)).slice(-4); ordre = (demo ? ['montagne', 'cordee'] : ['montagne']).concat(a ? ['arrivee'] : [], ['sommets'], d.participants.length ? ['meilleurs', 'tous'] : []); }
   function lister() { var n = Math.max(1, Math.ceil(G.length / PAR)), rang = 0; page = page % n; txt('pages', D.grimpeurs + (D.grimpeurs > 1 ? ' participants' : ' participant') + (n > 1 ? ', page ' + (page + 1) + ' sur ' + n : '')); $('li').innerHTML = G.slice(page * PAR, page * PAR + PAR).map(function (g, i) { return '<div class="pers"><em>' + (g.anon ? '' : page * PAR + i + 1) + '</em><span>' + esc(g.pseudo) + '</span><span>' + fr(g.total) + ' m</span></div>'; }).join(''); }
-  /* les avancées à raconter : les nouvelles d'abord, sinon les dernières connues (la plus ancienne en premier) */
-  function annonces() { var L = neufs.length ? neufs.slice(-4) : D.recents.slice(0, 2).reverse(); neufs = []; return L; }
-  function montre() { var v = ordre[pas], L = document.querySelectorAll('.vue'); for (var i = 0; i < L.length; i++) L[i].className = L[i].className.replace(' on', '') + (L[i].getAttribute('data-v') === v ? ' on' : ''); if (v === 'tous') lister();
+  /* les grimpeurs n'apparaissent que si des mètres viennent d'être validés (en exemple, on fait comme si) */
+  function annonces() { var L = demo ? D.recents.slice(0, 2).reverse() : neufs; neufs = []; return L; }
+  function montre() { direct = !demo && neufs.length > 0; var v = direct ? 'cordee' : ordre[pas], L = document.querySelectorAll('.vue'); for (var i = 0; i < L.length; i++) L[i].className = L[i].className.replace(' on', '') + (L[i].getAttribute('data-v') === v ? ' on' : ''); if (v === 'tous') lister();
     var t = A.vue(v === 'meilleurs' || v === 'tous' ? 'fond' : v, v === 'cordee' ? { annonces: annonces() } : null); clearTimeout(horloge); horloge = setTimeout(suivante, DUREE[v] || t); retenir(); }
   var saut = 0;
-  function retenir() { if (pas) try { localStorage.setItem('sommets.suite', JSON.stringify([ordre[pas], page])); } catch (e) {} }
+  function retenir() { if (pas && !direct) try { localStorage.setItem('sommets.suite', JSON.stringify([ordre[pas], page])); } catch (e) {} }
   function reprise() { if (demo) return; try { var r = JSON.parse(localStorage.getItem('sommets.suite')), i = r ? ordre.indexOf(r[0]) : -1; if (i < 1) return; if (r[0] === 'tous' && r[1] + 1 < Math.ceil(G.length / PAR)) { saut = i; page = r[1] + 1; } else saut = i + 1 < ordre.length ? i + 1 : 1; } catch (e) {} }
-  function suivante() { if (ordre[pas] === 'tous') { if (page + 1 < Math.ceil(G.length / PAR)) { page++; montre(); return; } page = 0; }
+  function suivante() { if (direct) { pas = 0; montre(); return; }
+    if (ordre[pas] === 'tous') { if (page + 1 < Math.ceil(G.length / PAR)) { page++; montre(); return; } page = 0; }
     if (saut) { pas = Math.min(saut, ordre.length - 1); saut = 0; } else pas++;
-    if (pas >= ordre.length) { pas = 0; if (demo) { tour++; recoit(exemple()); } else charge(function () {}); } montre(); }
+    if (pas >= ordre.length) { pas = 0; if (demo) { tour++; recoit(exemple()); } else { charge(montre); return; } } montre(); }
   /* toutes les 20 secondes : quelqu'un a-t-il avancé ? Si oui, on le montre tout de suite */
-  function guette() { if (demo) return; var x = new XMLHttpRequest(); x.open('POST', CONFIG.url + '/rest/v1/rpc/pouls'); x.setRequestHeader('apikey', CONFIG.cle); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 15000; x.onload = function () { if (x.status !== 200) return; var t = x.responseText, avant = connu; connu = t; if (avant && avant !== t) { var ancien = vuJusqua, total = D.total; charge(function () { if (D.total <= total) return; neufs = D.recents.filter(function (r) { return new Date(r.le).getTime() > ancien; }).reverse(); if (neufs.length) { pas = 1; montre(); } }); } }; x.send('{}'); }
+  function guette() { if (demo) return; var x = new XMLHttpRequest(); x.open('POST', CONFIG.url + '/rest/v1/rpc/pouls'); x.setRequestHeader('apikey', CONFIG.cle); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 15000; x.onload = function () { if (x.status !== 200) return; var t = x.responseText, avant = connu; connu = t; if (avant && avant !== t) charge(function () { if (neufs.length) montre(); }); }; x.send('{}'); }
   if (!demo) setInterval(guette, 20000);
   document.querySelector('[data-t=sous]').id = 'sousT';
   if (demo) tour = Math.max(0, (parseInt((location.search.match(/demo=(\d+)/) || [])[1], 10) || 1) - 1);
   charge(function () { reprise(); montre(); guette(); });
-  window.TV = { A: A, va: function (n) { pas = ordre.indexOf(n); montre(); }, guette: guette };
+  window.TV = { A: A, va: function (n) { pas = Math.max(0, ordre.indexOf(n)); montre(); }, guette: guette };
 })();

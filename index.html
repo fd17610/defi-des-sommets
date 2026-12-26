@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Défi des sommets</title><meta name="apple-mobile-web-app-title" content="Sommets"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="mobile-web-app-capable" content="yes">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0a0e0d"><link rel="icon" href="icone.png?v=13"><link rel="apple-touch-icon" href="icone.png?v=13"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=13">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a0e0d"><link rel="icon" href="icone.png?v=14"><link rel="apple-touch-icon" href="icone.png?v=14"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=14">
 <style>
 main{max-width:560px;margin:0 auto;padding:0 20px 110px}
 .tete{position:relative;background:#6d9cc4 center 38%/cover;color:#fff;padding:18px 20px 26px;min-height:270px;display:flex;flex-direction:column;justify-content:space-between}
@@ -21,7 +21,7 @@ details{margin-top:34px;border-top:1px solid var(--l);padding-top:8px}summary{fo
 .som{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--l)}.som.ok{color:var(--vf);font-weight:800}.som.ici{font-weight:900}
 #bas{position:fixed;left:0;right:0;bottom:0;background:#101513;border-top:1px solid var(--l);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}#bas>div{max-width:520px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}#bas button{background:none;font-weight:800}#bas button[aria-pressed=true]{background:var(--c);color:var(--vf)}
 #scene{display:block;width:calc(100% + 40px);margin:0 -20px;aspect-ratio:720/820;background:#16324a;cursor:pointer}@media(min-width:600px){#scene{width:100%;margin:0;border-radius:0 0 18px 18px}}
-.vues{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.vues button{min-height:46px;padding:0 6px;font-size:14px}.vues button[aria-pressed=true]{background:var(--v);color:#08110d}
+.vues{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}.vues button{min-height:46px;padding:0 6px;font-size:14px}.vues button[aria-pressed=true]{background:var(--v);color:#08110d}
 .camp{display:grid;grid-template-columns:1fr auto;gap:2px 14px;margin-top:20px;align-items:end}.camp b{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.15}.camp .barre{grid-column:1/3;margin:10px 0 0}.camp .d{text-align:right}
 .cl{display:grid;grid-template-columns:38px 1fr auto;padding:11px 0;border-bottom:1px solid var(--l);font-weight:600}.cl em{font-style:normal;font-weight:900;color:var(--vf)}.cl b{font-weight:800}.cl.moi2{background:var(--c);margin:0 -10px;padding:11px 10px;border-radius:8px}
 .inst{margin-top:18px;padding:18px;background:var(--g);border:1px solid var(--v);border-radius:16px}.inst p{margin-top:6px}.inst ol{margin:10px 0 0;padding-left:22px}.inst button{margin-top:14px}.inst .lien{color:#fff;margin:6px 0 0 8px}
@@ -43,7 +43,7 @@ details{margin-top:34px;border-top:1px solid var(--l);padding-top:8px}summary{fo
 <h2>Mes séances</h2><div id="efforts"></div>
 <details><summary>Mon compte</summary><label class="coche"><input type="checkbox" id="classement2"> <span>Afficher mon pseudo et mes mètres sur la télé du club</span></label><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button id="bChange">Changer mon code</button><button id="bSort">Me déconnecter</button></div><p class="petit" style="margin-top:14px">Code oublié ou compte à supprimer : demande à un coach. Tes photos sont vues seulement par l'équipe du club.</p></details></section>
 <section id="pAscension" hidden><div id="scene" role="img" aria-label="La cordée du club sur la montagne"></div>
-<div class="vues"><button data-vue="montagne">La montagne</button><button data-vue="cordee">La cordée</button><button data-vue="sommets">14 sommets</button></div>
+<div class="vues"><button data-vue="montagne">La montagne</button><button data-vue="sommets">14 sommets</button></div>
 <div class="camp"><div><span id="cTitre">Prochain camp</span><br><b id="cNom"></b></div><div class="d"><span>Il reste au club</span><br><b id="cReste"></b></div><div class="barre"><i id="cBarre"></i></div></div><p class="petit" id="cJour" style="margin-top:10px"></p>
 <h2>Classement</h2><div class="vues"><button data-cl="total">Total</button><button data-cl="tapis">Tapis</button><button data-cl="escalier">Escalier</button></div><div id="liste" style="margin-top:8px"></div>
 <details><summary>Les 14 sommets</summary><div id="sommets"></div></details><button class="fort grand" id="bRejoindre" hidden>Rejoindre la cordée</button><p class="petit" style="margin-top:22px;font-size:12px">Montagnes dessinées à partir du vrai relief, hauteurs accentuées, certaines finies par intelligence artificielle. Relief : <a href="https://registry.opendata.aws/terrain-tiles" style="color:inherit">Terrain Tiles</a> (USGS, Mapzen, ArcticDEM, Geoscience Australia, Copernicus EU-DEM, NOAA). Images : <a href="https://s2maps.eu" style="color:inherit">Sentinel-2 cloudless</a> par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016 et 2017).</p></section>
@@ -54,4 +54,4 @@ details{margin-top:34px;border-top:1px solid var(--l);padding-top:8px}summary{fo
 <p class="erreur" id="eAjout" role="alert"></p><button class="fort grand" id="bEnvoi">Envoyer</button></div><button class="lien" id="retour">Retour</button></section>
 <section id="pFini" hidden><div class="fini"><h2 id="fTitre"></h2><b id="fMetres"></b><p id="fTexte"></p></div><button class="fort grand" id="bFini">Voir ma progression</button></section>
 </main><nav id="bas" hidden><div><button id="nProfil">Mon profil</button><button id="nAsc">L'ascension</button></div></nav><div id="message" role="status"></div>
-<script src="config.js"></script><script src="commun.js"></script><script src="visuel/sentiers.js?v=13"></script><script src="visuel/ascension.js?v=13"></script><script src="app.js?v=13"></script></body></html>
+<script src="config.js"></script><script src="commun.js"></script><script src="visuel/sentiers.js?v=14"></script><script src="visuel/ascension.js?v=14"></script><script src="app.js?v=14"></script></body></html>
