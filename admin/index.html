@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Équipe, Défi des sommets</title><meta name="robots" content="noindex"><link rel="icon" href="../icone.png"><link rel="stylesheet" href="../style.css">
+<style>
+header{background:var(--n);color:#fff;padding:14px 20px}header>div{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;justify-content:space-between}header b{font-weight:900}header .ch2{display:flex;flex-wrap:wrap;gap:4px 24px}header button{background:#22302a;color:#fff;min-height:44px}
+main{max-width:1180px;margin:auto;padding:20px 20px 90px}.etroit{max-width:440px;margin:40px auto}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:22px}nav button{flex:none}nav button[aria-pressed=true]{background:var(--v)}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:16px}.carte{background:var(--g);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.carte .im{height:230px;background:#1a2320;border-radius:0;padding:0;width:100%;color:#fff}.carte .im img{width:100%;height:100%;object-fit:contain;display:block}.carte .c{padding:16px;display:grid;gap:10px}.carte .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.carte .h b{font-size:19px;font-weight:800}.al{color:var(--o);font-weight:700;font-size:14px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.motifs{display:flex;flex-wrap:wrap;gap:6px}.motifs button{min-height:44px;font-size:14px;padding:0 12px;background:#fff}
+.lig{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #dbe4df;padding:8px 4px;font-weight:600}.lig b{font-weight:800}button.lig:hover{background:var(--g)}
+.reg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px 44px;margin-top:8px}.reg .u{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.reg .u input{margin-top:6px}
+.bloc{margin-top:38px}.sm{display:grid;grid-template-columns:1fr 84px 110px;gap:12px;align-items:center;border-bottom:1px solid #dbe4df;padding:6px 0}.sm input{height:44px;margin:0}.sm span:last-child{text-align:right;font-weight:700}
+dialog{border:0;border-radius:18px;padding:22px;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);color:var(--n)}dialog::backdrop{background:rgba(8,14,12,.7)}#zoom{width:auto;max-width:96vw;padding:8px;background:#111}#zoom img{display:block;max-width:100%;max-height:88vh}.code{font-size:46px;font-weight:900;letter-spacing:.12em;text-align:center;background:var(--g);border-radius:14px;padding:10px;margin:12px 0}
+.vide{padding:40px 0;font-weight:600}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+</style></head><body>
+<header><div><b>KEEPCOOL, Défi des sommets</b><span class="ch2" id="chiffres"></span><button id="sortir" hidden>Me déconnecter</button></div></header>
+<main><form id="entree" class="etroit" hidden><h1>Espace équipe</h1><label class="ch" for="mail">E-mail</label><input id="mail" type="email" autocomplete="username" required><label class="ch" for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" required><p class="erreur" id="eEntree" role="alert"></p><button class="fort" id="bEntree" style="width:100%">Me connecter</button></form>
+<div id="dedans" hidden><nav id="onglets"></nav><div id="vue"></div></div></main>
+<dialog id="fiche"></dialog><dialog id="zoom"><img alt="Photo de l'écran en grand"></dialog><div id="message" role="status"></div>
+<script src="../config.js"></script><script src="../commun.js"></script><script src="admin.js"></script></body></html>
