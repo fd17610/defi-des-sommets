@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Défi des sommets</title><meta name="apple-mobile-web-app-title" content="Sommets"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="mobile-web-app-capable" content="yes">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0a0e0d"><link rel="icon" href="icone.png?v=4"><link rel="apple-touch-icon" href="icone.png?v=4"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=4">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a0e0d"><link rel="icon" href="icone.png?v=5"><link rel="apple-touch-icon" href="icone.png?v=5"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=5">
 <style>
 main{max-width:560px;margin:0 auto;padding:0 20px 110px}
 .tete{position:relative;background:#6d9cc4 center 38%/cover;color:#fff;padding:18px 20px 26px;min-height:270px;display:flex;flex-direction:column;justify-content:space-between}
@@ -46,7 +46,7 @@ details{margin-top:34px;border-top:1px solid var(--l);padding-top:8px}summary{fo
 <div class="vues"><button data-vue="montagne">La montagne</button><button data-vue="cordee">La cordée</button><button data-vue="sommets">14 sommets</button></div>
 <div class="camp"><div><span id="cTitre">Prochain camp</span><br><b id="cNom"></b></div><div class="d"><span>Il reste au club</span><br><b id="cReste"></b></div><div class="barre"><i id="cBarre"></i></div></div><p class="petit" id="cJour" style="margin-top:10px"></p>
 <h2>Classement</h2><div class="vues"><button data-cl="total">Total</button><button data-cl="tapis">Tapis</button><button data-cl="escalier">Escalier</button></div><div id="liste" style="margin-top:8px"></div>
-<details><summary>Les 14 sommets</summary><div id="sommets"></div></details><button class="fort grand" id="bRejoindre" hidden>Rejoindre la cordée</button></section>
+<details><summary>Les 14 sommets</summary><div id="sommets"></div></details><button class="fort grand" id="bRejoindre" hidden>Rejoindre la cordée</button><p class="petit" style="margin-top:22px;font-size:12px">Montagnes dessinées à partir du vrai relief, hauteurs accentuées. Relief : <a href="https://registry.opendata.aws/terrain-tiles" style="color:inherit">Terrain Tiles</a> (USGS, Mapzen, ArcticDEM, Geoscience Australia, Copernicus EU-DEM, NOAA). Images : <a href="https://s2maps.eu" style="color:inherit">Sentinel-2 cloudless</a> par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016 et 2017).</p></section>
 <section id="pAjout" hidden><h2>Ajouter mes mètres</h2><div class="mach"><button id="mT" aria-pressed="false">Tapis incliné</button><button id="mE" aria-pressed="false">Escalier</button></div>
 <div id="suite" hidden><div class="ecran" id="modele"></div>
 <label class="photo" id="lPhoto"><span id="tPhoto">Prendre la photo de l'écran<br><span class="petit">avant d'appuyer sur Arrêt</span></span><img id="iPhoto" alt="Ta photo de l'écran" hidden><input type="file" id="photo" accept="image/*"></label>
@@ -54,4 +54,4 @@ details{margin-top:34px;border-top:1px solid var(--l);padding-top:8px}summary{fo
 <p class="erreur" id="eAjout" role="alert"></p><button class="fort grand" id="bEnvoi">Envoyer</button></div><button class="lien" id="retour">Retour</button></section>
 <section id="pFini" hidden><div class="fini"><h2 id="fTitre"></h2><b id="fMetres"></b><p id="fTexte"></p></div><button class="fort grand" id="bFini">Voir ma progression</button></section>
 </main><nav id="bas" hidden><div><button id="nProfil">Mon profil</button><button id="nAsc">L'ascension</button></div></nav><div id="message" role="status"></div>
-<script src="config.js"></script><script src="commun.js"></script><script src="visuel/sentiers.js?v=4"></script><script src="visuel/ascension.js?v=4"></script><script src="app.js?v=4"></script></body></html>
+<script src="config.js"></script><script src="commun.js"></script><script src="visuel/sentiers.js?v=5"></script><script src="visuel/ascension.js?v=5"></script><script src="app.js?v=5"></script></body></html>
