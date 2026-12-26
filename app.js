@@ -8,7 +8,7 @@ function page(p) { ici = p; PAGES.forEach(function (x) { $(x).hidden = x !== p; 
 
 function montreInfos() {
   var S = infos.sommets, s = S.filter(function (x) { return x.grimpe < x.objectif; })[0], fini = !s; if (fini) s = S[S.length - 1];
-  var fond = MONTAGNES[s.ordre].c; document.querySelector('.tete').style.backgroundImage = 'url(visuel/m/' + s.ordre + '-0.webp?v=2),linear-gradient(' + fond.join(',') + ')'; $('somNom').textContent = s.nom; $('somBarre').style.width = 100 * s.grimpe / s.objectif + '%';
+  var fond = MONTAGNES[s.ordre].c; document.querySelector('.tete').style.backgroundImage = 'url(visuel/m/' + s.ordre + '-0.webp?v=3),linear-gradient(' + fond.join(',') + ')'; $('somNom').textContent = s.nom; $('somBarre').style.width = 100 * s.grimpe / s.objectif + '%';
   $('somTexte').textContent = fini ? 'Les 14 sommets sont conquis !' : 'Cordée à ' + fr(s.grimpe / s.grimpeurs) + ' m sur ' + fr(s.altitude) + ' m. Sommet ' + s.ordre + '/' + S.length;
   $('sommets').innerHTML = S.map(function (x) { var ok = x.grimpe >= x.objectif; return '<div class="som ' + (ok ? 'ok' : x === s ? 'ici' : '') + '"><span>' + esc(x.nom) + (ok ? ', conquis' : x === s ? ', en cours' : '') + '</span><span>' + fr(x.altitude) + ' m</span></div>'; }).join('');
 }

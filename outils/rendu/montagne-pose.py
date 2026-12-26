@@ -1,18 +1,25 @@
-import cv2,numpy as np
+# pose des images generees sur le vrai contour. usage : poser.py numero dossier
+import cv2,numpy as np,sys,os,glob,itertools
 from PIL import Image
-U='/mnt/user-data/uploads/';W,H=2400,1350
-for f,k in(('70044a30',0),('6cdbd1bf',2),('3e985a17',1)):
-    i=np.asarray(Image.open(U+f+'-image.webp').convert('RGB')).astype(np.float32);o=np.asarray(Image.open(f'/home/claude/defi-des-sommets/visuel/m/1-{k}.webp').convert('RGBA'))
-    i=cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC);B=np.median(i[:60].reshape(-1,3),0)
-    m=(np.minimum(i[...,0],i[...,2])-i[...,1])/min(B[0],B[2]);a=1-np.clip((m-.1)/.75,0,1)
+W,H=2400,1350;SRC='/home/claude/defi/pack/';OUT=sys.argv[3]
+sil=lambda z:np.argmax(np.vstack([z>.5,np.ones((1,z.shape[1]),bool)]),0).astype(np.float32)
+def cle(f):
+    i=np.asarray(Image.open(f).convert('RGB')).astype(np.float32);d=i.shape;i=cv2.resize(i,(W,H),interpolation=cv2.INTER_CUBIC)
+    B=np.median(i[:50].reshape(-1,3),0);m=(np.minimum(i[...,0],i[...,2])-i[...,1])/max(60,min(B[0],B[2])-B[1]);a=1-np.clip((m-.1)/.75,0,1)
+    if '/5/1.' in f: z=np.arange(W)<660;a[:,z]=np.minimum(a,1-np.clip((m-.0)/.07,0,1))[:,z]   # bavure rose de l'image de l'Etna
     n,l,st,_=cv2.connectedComponentsWithStats((a>.5).astype(np.uint8));a*=cv2.dilate((l==1+np.argmax(st[1:,4])).astype(np.uint8),np.ones((3,3)))
-    sil=lambda z:np.argmax(z>.5,0).astype(np.float32)
-    oa=o[...,3]/255.;so=sil(oa)
-    M=np.eye(2,3,dtype=np.float32)
-    try: _,M=cv2.findTransformECC(cv2.GaussianBlur(oa.astype(np.float32),(0,0),6)[::2,::2],cv2.GaussianBlur(a.astype(np.float32),(0,0),6)[::2,::2],M,cv2.MOTION_AFFINE,(3,200,1e-7),None,5);M[:,2]*=2
-    except cv2.error as e: print(e)
-    print(k,i.shape,B,'ecart avant',np.abs(sil(a)-so).mean().round(1),M.round(4).tolist())
-    F=(i-(1-a[...,None])*B)/np.maximum(a[...,None],.1);F=np.clip(F,0,255);ex=np.clip(np.minimum(F[...,0],F[...,2])-F[...,1],0,255);z=cv2.dilate((a<.99).astype(np.uint8),np.ones((9,9)));F[...,0]-=ex*z;F[...,2]-=ex*z
-    pm=np.dstack([F*a[...,None],a*255]).astype(np.float32);pm=cv2.warpAffine(pm,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE);al=np.clip(pm[...,3:],0,255)
-    d=np.abs(sil(al[...,0]/255)-so);print('  apres',d.mean().round(1),'max',np.percentile(d,98).round(0),'sommet x',int(np.argmin(sil(al[...,0]/255)[900:1600])+900),int(np.argmin(so[900:1600])+900))
-    Image.fromarray(np.dstack([np.clip(pm[...,:3]/np.maximum(al/255,1e-2),0,255),al]).round().astype(np.uint8)).save(f'/home/claude/essai/visuel/m/1-{k}.webp',quality=84,method=6)
+    # trous roses a l'interieur : garder plein
+    s=sil(a);a[(np.arange(H)[:,None]>s[None]+25)&(m<.6)]=1 ;return i,a,B,d
+n=int(sys.argv[1]);F=sorted(f for f in glob.glob(sys.argv[2]+'/*') if f.lower().endswith(('.png','.jpg','.jpeg','.webp')))
+O={k:np.asarray(Image.open(f'/home/claude/defi/relief-ref/{n}-{k}.webp').convert('RGBA'))[...,3]/255. for k in(0,1,2)}
+C=[cle(f) for f in F];E=np.array([[np.abs(sil(c[1])-sil(O[k])).mean() for k in(0,1,2)] for c in C])
+P=min(itertools.permutations(range(3),len(F)),key=lambda p:sum(E[i,k] for i,k in enumerate(p)))
+for (i,a,B,d),f,k,e in zip(C,F,P,E):
+    M=np.eye(2,3,dtype=np.float32);o=O[k]
+    try: _,M=cv2.findTransformECC(cv2.GaussianBlur(o.astype(np.float32),(0,0),8)[::2,::2],cv2.GaussianBlur(a.astype(np.float32),(0,0),8)[::2,::2],M,cv2.MOTION_AFFINE,(3,300,1e-7),None,5);M[:,2]*=2
+    except cv2.error: print('  recalage impossible')
+    R=(i-(1-a[...,None])*B)/np.maximum(a[...,None],.1);R=np.clip(R,0,255);ex=np.clip(np.minimum(R[...,0],R[...,2])-R[...,1],0,255);z=cv2.dilate((a<.99).astype(np.uint8),np.ones((13,13)));R[...,0]-=ex*z;R[...,2]-=ex*z
+    pm=np.dstack([R*a[...,None],a*255]).astype(np.float32);pm=np.clip(cv2.warpAffine(pm,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE),0,255);al=pm[...,3:]
+    dd=np.abs(sil(al[...,0]/255)-sil(o));print(n,os.path.basename(f)[:40],d[:2],'-> vue',k,'ecart brut',e[k].round(1),'apres',dd.mean().round(1),'p98',np.percentile(dd,98).round(0),'fond',B)
+    c=np.clip(pm[...,:3]/np.maximum(al/255,1e-2),0,255);l=c@np.array([.3,.59,.11],np.float32);c=l[...,None]+(c-l[...,None])*.86;c*=np.array([.93,.99,1.16]);c+=np.array([0,2,7])*(1-l[...,None]/255)
+    Image.fromarray(np.dstack([np.clip(c,0,255),al]).round().astype(np.uint8)).save(f'{OUT}/{n}-{k}.webp',quality=84,method=6)
