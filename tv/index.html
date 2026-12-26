@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Défi des sommets, écran TV</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Montserrat;src:url(../police.woff2) format("woff2");font-weight:100 900}
+:root{--v:#70bc95}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b100e;overflow:hidden;color:#fff;font:500 16px/1.5 Montserrat,"Segoe UI",sans-serif}
+#tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#tv canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.vue{position:absolute;left:0;top:0;width:1920px;height:966px;opacity:0;transition:opacity .7s}
+.vue.on{opacity:1}
+.ombre{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+#marque{position:absolute;right:72px;top:52px;text-align:right;font-weight:900;font-size:40px;line-height:1;letter-spacing:-.02em}
+#marque small{display:block;margin-top:10px;font-weight:700;font-size:28px;color:#fff;letter-spacing:0}
+.titre{position:absolute;left:72px;top:48px}
+.titre b{display:block;font-weight:900;font-size:88px;line-height:.98;letter-spacing:-.03em}
+.titre span{display:block;font-weight:600;font-size:34px;margin-top:14px}
+.gros{position:absolute;left:72px;top:252px;font-weight:900;font-size:124px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.gros i{font-style:normal;font-size:44px;font-weight:700;letter-spacing:-.01em;margin-left:14px}
+.sous{position:absolute;left:72px;top:386px;font-size:32px;font-weight:600;line-height:1.35}
+.panneau{position:absolute;left:72px;bottom:44px;width:660px;padding:34px 40px;background:rgba(12,18,16,.84);border-radius:20px}
+.panneau h3{margin:0;font-size:30px;font-weight:600}.panneau p{margin:4px 0 0;font-size:56px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.panneau .l{display:flex;justify-content:space-between;margin-top:22px;font-size:30px;font-weight:600}.panneau .l b{font-weight:800}
+.barre{height:18px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:22px;overflow:hidden}.barre i{display:block;height:100%;background:var(--v);border-radius:9px}
+.plein{background:rgba(9,14,13,.80);height:966px;padding:52px 72px}
+.plein h2{margin:0;font-weight:900;font-size:72px;letter-spacing:-.03em;line-height:1.05}.plein .q{margin:6px 0 0;font-size:32px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:88px;margin-top:48px}
+.cols h3{margin:0 0 14px;font-size:42px;font-weight:800;color:var(--v)}
+.rang{display:grid;grid-template-columns:62px 1fr auto;align-items:center;font-size:38px;font-weight:700;padding:15px 0 11px}
+.rang em{font-style:normal;font-weight:900}.rang u{grid-column:2/4;height:10px;border-radius:5px;background:rgba(255,255,255,.14);margin-top:9px;overflow:hidden;text-decoration:none}.rang u i{display:block;height:100%;background:var(--v);border-radius:5px}
+.rang span:last-of-type,.pers span:last-child{font-variant-numeric:tabular-nums}
+.liste{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(8,1fr);grid-auto-flow:column;column-gap:64px;margin-top:34px;height:690px}
+.pers{display:grid;grid-template-columns:64px 1fr auto;align-items:center;font-size:33px;font-weight:600;border-bottom:2px solid rgba(255,255,255,.13)}
+.pers em{font-style:normal;font-weight:800;color:var(--v)}.pers span:last-child{font-weight:800}
+.fin{position:absolute;left:0;right:0;top:60px;text-align:center}.fin b{display:block;font-size:112px;font-weight:900;letter-spacing:-.04em;line-height:1}.fin span{display:block;margin-top:16px;font-size:42px;font-weight:700}
+.fin2{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:44px;padding:18px 36px;border-radius:16px;background:rgba(12,18,16,.84);font-size:36px;font-weight:700}
+#bas{position:absolute;left:0;top:966px;width:1920px;height:114px;background:var(--v);color:#0c1512}
+#fil{position:absolute;left:0;top:0;height:114px;width:1430px;overflow:hidden}#fil div{position:absolute;white-space:nowrap;line-height:114px;font-size:36px;font-weight:600;will-change:transform}#fil b{font-weight:800}#fil span{margin-right:80px}
+#qr{position:absolute;right:0;top:0;width:490px;height:114px;background:#0c1512;color:#fff;display:flex;align-items:center;gap:22px;padding:0 28px;font-size:28px;font-weight:700;line-height:1.15}
+#qr{height:230px;top:-116px;border-radius:20px 0 0 0}#qr img{flex:none;width:200px;height:200px;border-radius:8px}
+#qr.petit{height:114px;top:0;border-radius:0}#qr.petit img{width:98px;height:98px}#ex{position:absolute;right:72px;top:150px;padding:8px 18px;background:#ff8a3d;color:#0c1512;font-weight:800;font-size:26px;border-radius:10px}#ex[hidden]{display:none}
+.plein{padding-right:72px}.liste{height:640px}#v3 .rang{padding:12px 0 8px}
+</style></head><body><div id="tv"><canvas id="c" width="1920" height="1080"></canvas>
+<div class="vue" data-v="montagne"><div class="titre ombre"><b data-t="nom"></b><span data-t="lieu"></span></div><div class="gros ombre"><span data-t="pos"></span><i data-t="sur"></i></div><div class="sous ombre" data-t="sous"></div></div>
+<div class="vue" data-v="cordee"><div class="titre ombre"><b>La cordée</b><span data-t="ou"></span></div><div class="panneau" id="pan"><h3>Prochain camp</h3><p data-t="camp"></p><div class="barre"><i id="bc"></i></div><div class="l"><span>Il reste au club</span><b data-t="reste"></b></div></div></div>
+<div class="vue" data-v="sommets"><div class="titre ombre"><b>14 sommets, un club</b><span data-t="route"></span></div></div>
+<div class="vue plein" id="v3" data-v="meilleurs"><h2>Les meilleurs grimpeurs</h2><p class="q">Mètres de dénivelé depuis le départ</p><div class="cols"><div><h3>Tapis incliné</h3><div id="ta"></div></div><div><h3>Escalier</h3><div id="es"></div></div></div></div>
+<div class="vue plein" data-v="tous"><h2>Toute la cordée</h2><p class="q" data-t="pages"></p><div class="liste" id="li"></div></div>
+<div class="vue" data-v="arrivee"><div class="fin ombre"><b>Sommet conquis !</b><span data-t="fin"></span></div><div class="fin2" data-t="suite"></div></div>
+<div id="marque" class="ombre">KEEPCOOL<small>Défi des sommets</small></div><div id="ex" hidden>Exemple</div>
+<div id="bas"><div id="fil"><div></div></div><div id="qr"><img src="../visuel/qr.svg" alt="QR code du défi"><span>Scanne et ajoute tes mètres</span></div></div></div>
+<script src="../config.js"></script><script src="../visuel/sentiers.js"></script><script src="../visuel/ascension.js"></script><script src="tv.js"></script></body></html>

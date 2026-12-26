@@ -12,7 +12,7 @@ nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:22px}nav button{flex:none
 dialog{border:0;border-radius:18px;padding:22px;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);color:var(--n)}dialog::backdrop{background:rgba(8,14,12,.7)}#zoom{width:auto;max-width:96vw;padding:8px;background:#111}#zoom img{display:block;max-width:100%;max-height:88vh}.code{font-size:46px;font-weight:900;letter-spacing:.12em;text-align:center;background:var(--g);border-radius:14px;padding:10px;margin:12px 0}
 .vide{padding:40px 0;font-weight:600}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 </style></head><body>
-<header><div><b>KEEPCOOL, Défi des sommets</b><span class="ch2" id="chiffres"></span><button id="sortir" hidden>Me déconnecter</button></div></header>
+<header><div><b>KEEPCOOL, Défi des sommets</b><span class="ch2" id="chiffres"></span><a href="../tv/" target="_blank" rel="noopener" style="color:#fff">Écran TV</a><button id="sortir" hidden>Me déconnecter</button></div></header>
 <main><form id="entree" class="etroit" hidden><h1>Espace équipe</h1><label class="ch" for="mail">E-mail</label><input id="mail" type="email" autocomplete="username" required><label class="ch" for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" required><p class="erreur" id="eEntree" role="alert"></p><button class="fort" id="bEntree" style="width:100%">Me connecter</button></form>
 <div id="dedans" hidden><nav id="onglets"></nav><div id="vue"></div></div></main>
 <dialog id="fiche"></dialog><dialog id="zoom"><img alt="Photo de l'écran en grand"></dialog><div id="message" role="status"></div>

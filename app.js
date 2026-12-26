@@ -3,12 +3,12 @@
 var jeton = garde.lire('jeton'), infos = null, carnet = null, machine = null, fichier = null, empreinte = null, idEnvoi = null, nouveau = true;
 var ERREURS = { PSEUDO: 'Le pseudo doit faire 2 à 24 lettres ou chiffres.', CODE_FAIBLE: 'Choisis un code de 6 chiffres moins facile à deviner.', PSEUDO_PRIS: 'Ce pseudo est déjà pris. Si c\'est le tien, choisis « J\'ai un compte ».', REFUSE: 'Pseudo ou code incorrect.', BLOQUE: 'Trop d\'essais. Réessaie dans 15 minutes ou demande à un coach.', PATIENTE: 'Trop d\'envois d\'un coup. Réessaie dans un moment.', FERME: 'Le défi n\'est pas ouvert pour le moment.', METRES: 'Vérifie le nombre : il est vide, trop petit ou trop grand.', PHOTO: 'La photo n\'est pas arrivée. Appuie encore sur Envoyer.', RESEAU: 'Pas de connexion. Rien n\'est perdu : réessaie.', INCONNU: 'Envoi introuvable. Recommence.' };
 var dire = function (e) { return ERREURS[e] || 'Un problème est survenu. Réessaie.'; };
-var PAGES = ['pEntree', 'pCode', 'pAccueil', 'pAjout', 'pFini'];
-function page(p) { PAGES.forEach(function (x) { $(x).hidden = x !== p; }); window.scrollTo(0, 0); }
+var PAGES = ['pEntree', 'pCode', 'pAccueil', 'pAscension', 'pAjout', 'pFini'], ici = null;
+function page(p) { ici = p; PAGES.forEach(function (x) { $(x).hidden = x !== p; }); document.querySelector('.tete').hidden = p === 'pAscension'; $('bas').hidden = p !== 'pAccueil' && p !== 'pAscension'; $('nProfil').setAttribute('aria-pressed', p === 'pAccueil'); $('nAsc').setAttribute('aria-pressed', p === 'pAscension'); window.scrollTo(0, 0); }
 
 function montreInfos() {
   var S = infos.sommets, s = S.filter(function (x) { return x.grimpe < x.objectif; })[0], fini = !s; if (fini) s = S[S.length - 1];
-  $('somNom').textContent = s.nom; $('somBarre').style.width = 100 * s.grimpe / s.objectif + '%';
+  var fond = MONTAGNES[s.ordre].c; document.querySelector('.tete').style.backgroundImage = 'url(visuel/m/' + s.ordre + '-0.webp),linear-gradient(' + fond.join(',') + ')'; $('somNom').textContent = s.nom; $('somBarre').style.width = 100 * s.grimpe / s.objectif + '%';
   $('somTexte').textContent = fini ? 'Les 14 sommets sont conquis !' : 'Cordée à ' + fr(s.grimpe / s.grimpeurs) + ' m sur ' + fr(s.altitude) + ' m. Sommet ' + s.ordre + '/' + S.length;
   $('sommets').innerHTML = S.map(function (x) { var ok = x.grimpe >= x.objectif; return '<div class="som ' + (ok ? 'ok' : x === s ? 'ici' : '') + '"><span>' + esc(x.nom) + (ok ? ', conquis' : x === s ? ', en cours' : '') + '</span><span>' + fr(x.altitude) + ' m</span></div>'; }).join('');
 }
@@ -33,7 +33,7 @@ async function accueil() {
     carnet = garde.lire('carnet'); message(dire(e.message), true); if (!carnet) { $('eEntree').textContent = dire(e.message); page('pEntree'); return; }
   }
   if (carnet.changer_code) { $('annuleCode').hidden = true; page('pCode'); return; }
-  montreCarnet(); page('pAccueil');
+  montreCarnet(); page('pAccueil'); installer();
 }
 function mode(n) { nouveau = n; $('oNouveau').setAttribute('aria-pressed', n); $('oDeja').setAttribute('aria-pressed', !n); $('lClass').hidden = !n; $('eEntree').textContent = ''; $('bEntree').textContent = n ? 'Rejoindre la cordée' : 'Me connecter'; $('code').autocomplete = n ? 'new-password' : 'current-password'; $('aEntree').textContent = n ? 'Un pseudo suffit, pas besoin de ton nom. Note bien ton code.' : 'Code oublié ? Un coach t\'en donne un nouveau et tu gardes toutes tes séances.'; }
 $('oNouveau').onclick = function () { mode(true); }; $('oDeja').onclick = function () { mode(false); };
@@ -76,5 +76,29 @@ $('bEnvoi').onclick = function () { var b = this; occupe(b, async function () {
   } catch (e) { if (e.message === 'SESSION') { await accueil(); return; } E.textContent = dire(e.message); } finally { b.textContent = 'Envoyer'; }
 }); };
 $('bFini').onclick = function () { occupe(this, accueil); };
+
+/* l'ascension : le même dessin que sur la télé */
+var asc = null, tableau = null, cl = 'total', suite = ['montagne', 'cordee', 'sommets'], vue = 0, dernier = 0, lu = 0, DUR = [15, 13, 13];
+var calme = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+function choisirVue(i) { vue = i; asc.vue(suite[i]); if (calme) { asc.temps(9); asc.fige = true; setTimeout(function () { asc.dessine(); }, 50); } document.querySelectorAll('[data-vue]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.vue === suite[i]); }); }
+function classement() { document.querySelectorAll('[data-cl]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cl === cl); }); var L = tableau.participants.filter(function (g) { return g[cl] > 0; }).sort(function (a, b) { return b[cl] - a[cl]; }), n = tableau.anonymes.nombre;
+  $('liste').innerHTML = (L.map(function (g, i) { return '<div class="cl' + (carnet && jeton && carnet.pseudo === g.pseudo ? ' moi2' : '') + '"><em>' + (i + 1) + '</em><span>' + esc(g.pseudo) + '</span><b>' + fr(g[cl]) + ' m</b></div>'; }).join('') || '<p class="petit">Personne pour l\'instant. À toi de jouer !</p>') + (n && cl === 'total' ? '<div class="cl"><em></em><span>' + (n === 1 ? '1 grimpeur discret' : n + ' grimpeurs discrets') + '</span><b>' + fr(tableau.anonymes.total) + ' m</b></div>' : ''); }
+async function lireTableau() { tableau = await base('tableau_tv'); lu = Date.now(); var i = asc.donnees(tableau), n = i.sommet.grimpeurs; $('cTitre').textContent = i.fini ? 'Dernier sommet' : 'Prochain camp'; $('cNom').textContent = i.camp[1]; $('cReste').textContent = fr(Math.max(0, i.camp[0] - i.pos) * n) + ' m'; $('cBarre').style.width = Math.max(0, Math.min(100, 100 * (i.pos - i.avant[0]) / (i.camp[0] - i.avant[0]))) + '%';
+  $('cJour').textContent = i.sommet.nom + ' : ' + fr(i.pos) + ' m sur ' + fr(i.sommet.altitude) + ' m.' + (tableau.jour ? ' Aujourd\'hui, le club a grimpé ' + fr(tableau.jour) + ' m.' : ''); classement(); }
+async function ascension() { page('pAscension'); $('bRejoindre').hidden = !!jeton; $('bas').hidden = !jeton; if (!asc) { asc = Ascension($('scene'), { racine: 'visuel/', mobile: true }); requestAnimationFrame(anime); }
+  try { await lireTableau(); if (calme) { await new Promise(function (ok) { setTimeout(ok, 900); }); } choisirVue(vue); } catch (e) { message(dire(e.message), true); } }
+function anime(t) { requestAnimationFrame(anime); if (ici !== 'pAscension' || !tableau || calme || t - dernier < 30) return; var dt = Math.min(.1, (t - dernier) / 1000); dernier = t; asc.avance(dt); if (asc.temps() > DUR[vue]) choisirVue((vue + 1) % 3); asc.dessine(); if (Date.now() - lu > 90000) { lu = Date.now(); lireTableau().catch(function () {}); } }
+$('nAsc').onclick = ascension; $('voirSans').onclick = ascension; $('nProfil').onclick = accueil; $('bRejoindre').onclick = function () { page('pEntree'); }; $('scene').onclick = function () { if (tableau) choisirVue((vue + 1) % 3); };
+document.querySelectorAll('[data-vue]').forEach(function (b) { b.onclick = function () { if (tableau) choisirVue(suite.indexOf(b.dataset.vue)); }; });
+document.querySelectorAll('[data-cl]').forEach(function (b) { b.onclick = function () { cl = b.dataset.cl; if (tableau) classement(); }; });
+
+/* garder l'appli sur l'écran d'accueil */
+var invite = null, UA = navigator.userAgent, pomme = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invite = e; if (ici === 'pAccueil') installer(); });
+window.addEventListener('appinstalled', function () { $('inst').hidden = true; message('L\'appli est sur ton téléphone.'); });
+function installer() { var app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, plus = garde.lire('plusTard') || 0; if (app || Date.now() - plus < 7 * 864e5 || (!pomme && !invite && !/Android/.test(UA))) { $('inst').hidden = true; return; }
+  $('inst').hidden = false; $('iOui').hidden = !invite; $('iListe').hidden = !!invite; $('iTexte').textContent = invite ? 'Elle s\'ouvre d\'un appui, sans rescanner le QR code.' : 'Elle s\'ouvrira d\'un appui, sans rescanner le QR code :';
+  if (!invite) $('iListe').innerHTML = pomme ? '<li>Ouvre cette page dans Safari, puis appuie sur Partager (le carré avec la flèche).</li><li>Choisis « Sur l\'écran d\'accueil », puis Ajouter.</li><li>À la première ouverture, reconnecte-toi avec ton pseudo et ton code.</li>' : '<li>Appuie sur les trois points du navigateur.</li><li>Choisis « Ajouter à l\'écran d\'accueil » ou « Installer l\'application ».</li>'; }
+$('iOui').onclick = async function () { if (!invite) return; var i = invite; invite = null; i.prompt(); try { await i.userChoice; } catch (e) {} $('inst').hidden = true; }; $('iNon').onclick = function () { garde.mettre('plusTard', Date.now()); $('inst').hidden = true; };
 mode(true); accueil();
 }
