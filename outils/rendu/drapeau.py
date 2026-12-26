@@ -4,7 +4,7 @@ from PIL import Image
 SRC='/mnt/user-data/uploads/66f74c06-image.jpg'
 im=np.asarray(Image.open(SRC).convert('RGB')).astype(np.float32)
 fond=np.median(im[:40].reshape(-1,3),0)
-S=4;CW,CH=166,130;W,H=150*S,106*S
+S=4;CW,CH=174,130;MG=4;W,H=150*S,106*S  # MG : marge vide de chaque cote, sinon l'image voisine deborde
 y,x=np.where(im.max(-1)>90);sy=im[y.min()-3:y.max()+4,x.min()-3:x.max()+4];print(sy.shape,fond)
 vert=np.median(sy[(sy[...,1]-sy[...,0]>50)&(sy[...,1]>170)],0);lw=int(W*.76);lh=int(lw*sy.shape[0]/sy.shape[1]);sy=cv2.resize(sy,(lw,lh),interpolation=cv2.INTER_CUBIC)
 bl=(np.minimum(sy[...,0],sy[...,2])>150)&(sy.min(-1)>170)
@@ -16,11 +16,11 @@ moy=[np.median(sy[lab==k],0) for k in ids];pr=np.argmin(np.stack(d),0)
 for j,m in enumerate(moy): coul[pr==j]=vert if m[1]-m[0]>30 else (255,255,255)
 t=np.zeros((H,W,3),np.float32);t[:]=(24,28,27);x,y=(W-lw)//2,(H-lh)//2
 t[y:y+lh,x:x+lw]=coul*op+t[y:y+lh,x:x+lw]*(1-op)
-N=24;YY,XX=np.mgrid[0:CH*S,0:CW*S].astype(np.float32)
+N=24;YY,XX=np.mgrid[0:CH*S,0:CW*S].astype(np.float32);XX=XX-MG*S
 for inv in (0,1):   # 1 : drapeau qui flotte vers la gauche
     tt=t[:,::-1].copy() if inv else t
     F=[];N=24
-    YY,XX=np.mgrid[0:CH*S,0:CW*S].astype(np.float32)
+    YY,XX=np.mgrid[0:CH*S,0:CW*S].astype(np.float32);XX=XX-MG*S
     for i in range(N):
         p=2*np.pi*i/N;u=XX/W;amp=(2+6*np.clip(u,0,1))*S*np.clip(u*3,0,1)**.7
         f=2*np.pi*u*.8-p;dy=amp*.75*np.sin(f);sx=XX*(1+.012*np.sin(p)*u)
