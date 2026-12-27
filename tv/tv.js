@@ -49,10 +49,12 @@
   /* les grimpeurs n'apparaissent que si des mètres viennent d'être validés (en exemple, on fait comme si) */
   function annonces() { var L = demo ? D.recents.slice(0, 2).reverse() : neufs; neufs = []; return L; }
   /* le globe suit son film : la liste, puis la plongée, puis le nom. Film absent ou bloqué : on passe à la montagne, sans écran vide. */
-  var suivi = 0, attendu = 0;
-  function globe() { var g = A.film(), e = document.querySelector('[data-v=globe]'), t0 = Date.now(), der = -1, fige = t0, lu = 0, parti = false; e.classList.remove('plonge', 'arrive'); suivi = setInterval(function () { var t = g.v.currentTime, h = Date.now(); if (t !== der) { der = t; fige = h; } if (t < 8) parti = true; if (!parti) t = 0; e.classList.toggle('plonge', t > 6.1); e.classList.toggle('arrive', t > 8.3); if (t > 8.3 && !lu) lu = h; if (g.panne || (lu ? h - lu > LECTURE : h - fige > 4000)) { clearInterval(suivi); suivante(); } }, 100); }
+  var suivi = 0, attendu = 0, manque = false, cache = 0;
+  /* la page redevient visible : on reprend au globe */
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { cache = Date.now(); return; } if (cache && Date.now() - cache > 3000 && D && ordre.length) { if (!saut) saut = vraie(pas); pas = Math.max(0, ordre.indexOf('globe')); montre(); } });
+  function globe() { var g = A.film(), e = document.querySelector('[data-v=globe]'), t0 = Date.now(), der = -1, fige = t0, lu = 0, parti = false; e.classList.remove('plonge', 'arrive'); suivi = setInterval(function () { var t = g.v.currentTime, h = Date.now(); if (t !== der) { der = t; fige = h; } if (t < 8) parti = true; if (!parti) t = 0; e.classList.toggle('plonge', t > 6.1); e.classList.toggle('arrive', t > 8.3); if (t > 8.3 && !lu) lu = h; if (g.panne || g.refus && !lu || (lu ? h - lu > LECTURE : h - fige > 4000)) { clearInterval(suivi); suivante(); } }, 100); }
   function montre() { clearInterval(suivi); clearTimeout(horloge); var avant = direct; direct = !demo && neufs.length > 0; if (direct && !avant && !saut) saut = vraie(pas);
-    if (!direct && ordre[pas] === 'globe') { var g = A.film(); if (!g || g.panne || attendu > 40) { attendu = 0; pas++; } else if (!g.pret) { attendu++; horloge = setTimeout(montre, 200); return; } else attendu = 0; }
+    if (!direct && ordre[pas] === 'globe') { var g = A.film(); if (!g || g.panne || attendu > 40) { attendu = 0; manque = true; pas++; } else if (!g.pret) { attendu++; horloge = setTimeout(montre, 200); return; } else attendu = 0; }
     var v = direct ? 'cordee' : ordre[pas], L = document.querySelectorAll('.vue'), glisse = v === 'montagne' && !!document.querySelector('.arrive.on'); document.querySelector('[data-v=montagne]').classList.toggle('fixe', glisse); $('fondu').className = v; for (var i = 0; i < L.length; i++) L[i].className = L[i].className.replace(' on', '') + (L[i].getAttribute('data-v') === v ? ' on' : ''); if (v === 'tous') lister();
     var t = A.vue(v === 'meilleurs' || v === 'tous' ? 'fond' : v, v === 'cordee' ? { annonces: annonces() } : null); clearTimeout(horloge); if (v === 'globe') globe(); else horloge = setTimeout(suivante, DUREE[v] || t); retenir(); }
   /* le globe et la montagne reviennent avant chaque partie ; « vraie » donne la prochaine autre vue, ou 0 */
@@ -60,6 +62,7 @@
   function retenir() { if (!direct && ordre[pas] !== 'globe' && ordre[pas] !== 'montagne') try { localStorage.setItem('sommets.suite', JSON.stringify([ordre[pas], page])); } catch (e) {} }
   function reprise() { if (demo) return; try { var r = JSON.parse(localStorage.getItem('sommets.suite')), i = r ? ordre.indexOf(r[0]) : -1; if (i < 1) return; if (r[0] === 'tous' && r[1] + 1 < Math.ceil(G.length / PAR)) { saut = i; page = r[1] + 1; } else saut = vraie(i + 1); } catch (e) {} }
   function suivante() { if (direct) { var f = fete ? ordre.indexOf('arrivee') : -1; fete = false; if (f >= 0) saut = 0; pas = f >= 0 ? f : 0; montre(); return; }
+    if (manque && A.film() && A.film().pret) { manque = false; if (!saut) saut = vraie(pas + 1); pas = ordre.indexOf('globe'); montre(); return; } /* le film est arrivé en retard : on le montre dès que possible */
     if (ordre[pas] === 'tous') { if (page + 1 < Math.ceil(G.length / PAR)) { page++; montre(); return; } page = 0; }
     if (ordre[pas] === 'globe') pas++; else if (saut) { pas = Math.min(saut, ordre.length - 1); saut = 0; } else pas++;
     if (pas >= ordre.length) { pas = 0; if (demo) { tour++; recoit(exemple()); } else { charge(montre); return; } } montre(); }
