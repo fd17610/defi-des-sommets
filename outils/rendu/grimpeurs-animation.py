@@ -46,9 +46,14 @@ FT=[(0,12),(.1,1),(.4,0),(.5,-14),(.58,-38),(.68,-42),(.82,-8),(.92,12)]
 L1,L2=np.linalg.norm(KN-HIP),np.linalg.norm(AN-KN)
 SOL=np.array([[-30,150],[-25,120],[215,40],[190,110],[60,140]],float) # points de semelle, chaussure a plat approx (repere photo)
 def semelle(a,f): r=np.radians(-(f-12));R=np.array([[np.cos(r),-np.sin(r)],[np.sin(r),np.cos(r)]]);return (a+SOL@R.T)
+def logo_miroir(im):
+    # version « vers la gauche » : le logo est inverse d'avance, il redevient lisible quand l'image est retournee
+    c=np.array([477.,634.]);u=np.array([.283,-.959]);y,x=np.mgrid[0:1824,0:1376].astype(np.float32);dx,dy=x-c[0],y-c[1];a=dx*u[0]+dy*u[1];b=dx*-u[1]+dy*u[0]
+    m=np.clip((138-np.abs(a))/7,0,1)*np.clip((60-np.abs(b))/7,0,1);q=cv2.remap(im,(c[0]+2*a*u[0]-dx).astype(np.float32),(c[1]+2*a*u[1]-dy).astype(np.float32),cv2.INTER_LINEAR);return (im*(1-m[...,None])+q*m[...,None]).astype(np.float32)
 class P:
-  def __init__(s,k):
+  def __init__(s,k,gauche=False):
     im=np.load(f'p{k}.npy');s.k=k
+    if gauche: im=logo_miroir(im)
     bas=poly([(500,915),(620,945),(700,925),(770,945),(800,1000),(838,1075),(864,1150),(874,1210),(870,1290),(882,1350),(897,1430),(914,1500),(850,1545),(832,1530),(818,1480),(785,1400),(752,1290),(745,1225),(705,1180),(668,1137),(612,1072),(560,1012),(520,965)],1.5)
     hem={'4':900}.get(k,935)
     # haut du corps : tout ce qui est au dessus de l'ourlet
@@ -121,12 +126,12 @@ def joie(p,q):
     return p.pose(8+f,-2-f,0,-7+f,-12-f,-2,joie=(84+7*np.sin(2*np.pi*q),b*34,78+7*np.sin(2*np.pi*q)))
 if __name__=='__main__':
     ex=[]
-    for k in '12345':
-        p=P(k);cadre(70,0,160,240);W=[reduit(marche(p,i/32)[0]) for i in range(32)]
+    for k,G in [(k,g) for k in '12345' for g in(0,1)]:
+        p=P(k,G);cadre(70,0,160,240);W=[reduit(marche(p,i/32)[0]) for i in range(32)]
         cadre(70,-430,208,300);J=[reduit(joie(p,i/16)[0]) for i in range(16)]
         for n,L in(('m',W),('j',J)):
             g=np.vstack([np.hstack(L[i:i+8]) for i in range(0,len(L),8)]);al=g[...,3:]/255;g=np.dstack([np.clip(g[...,:3]/np.maximum(al,1e-3),0,255),g[...,3:]])
-            Image.fromarray(g.round().astype(np.uint8)).save(f'/home/claude/defi-des-sommets/visuel/g{k}{n}.webp',quality=86,method=6)
+            Image.fromarray(g.round().astype(np.uint8)).save(f'/home/claude/defi-des-sommets/visuel/g{k}{n}{"g" if G else ""}.webp',quality=86,method=6)
         bg=np.array([110,118,130.]);v=lambda l:np.clip(l[...,:3]+bg*(1-l[...,3:]/255),0,255)
         ex.append(np.hstack([np.pad(v(W[i]),((60,0),(0,0),(0,0)),constant_values=110) for i in(0,5,10,16,21,27)]+[v(J[i]) for i in(0,4,8)]))
     Image.fromarray(np.vstack(ex).astype(np.uint8)).resize((1584*1,1500)).save('essai.png')
