@@ -1,7 +1,7 @@
 # vignettes de la vue « 14 sommets », tirées des vues d'ensemble. A relancer apres chaque nouvelle montagne.
 import cv2,numpy as np,json
 from PIL import Image
-ALT=[1397,1467,2228,2632,3400,3776,4207,4806,4892,5642,5895,6190,6961,8849]
+ALT=[1397,1467,2228,3071,3400,3776,4207,4806,4892,5642,5895,6190,6961,8849]
 P=json.loads(open('visuel/sentiers.js').read().split('var SENTIERS=')[1].split(';')[0])
 for n,alt in enumerate(ALT,1):
     a=np.asarray(Image.open(f'visuel/m/{n}-0.webp').convert('RGBA')).astype(np.float32);H,W=a.shape[:2]
