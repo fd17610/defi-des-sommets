@@ -26,7 +26,8 @@ static unsigned char *SA;static float KM,EX,Hmax;static V sun,O,F,R_,U;static fl
 typedef struct{float az,ex,d,ch;int cote;float w;float snow,ssl;float tree,veg;V r1,r2,g1,g2,fo;V sc,am,fg;float fd,sa,se;int lava,mer,neigeSat;float det;float base;}MT;
 #define C3(a,b,c) {a,b,c}
 // az: d'ou regarde la camera (deg depuis le nord) ; ex: accentuation verticale ; d: distance (demi-carres) ; ch: hauteur camera (fraction du sommet)
-static MT T[15]={
+static MT T[16]={
+[15]={20,1.45,1.0,.62,-1,.28,1e9,0,2350,2950,C3(.085,.078,.074),C3(.24,.205,.178),C3(.06,.115,.036),C3(.115,.165,.055),C3(.026,.072,.025),C3(1.6,1.22,.88),C3(.28,.38,.60),C3(.60,.66,.82),.40,-34,36,0,0,0,7,300},
 [1]={222,1.75,1.16,.60,-1,.80,1e9,0,1150,1500,C3(.09,.075,.06),C3(.22,.18,.13),C3(.05,.12,.03),C3(.12,.20,.055),C3(.022,.07,.02),C3(1.6,1.38,1.08),C3(.30,.42,.60),C3(.60,.74,.88),.42,-62,30,0,1,0,7,0},
 [2]={228,1.7,.98,.66,-1,.55,1e9,0,1050,1330,C3(.15,.14,.115),C3(.36,.33,.26),C3(.06,.12,.035),C3(.15,.19,.07),C3(.024,.068,.024),C3(1.4,1.28,1.1),C3(.34,.43,.54),C3(.64,.73,.80),.44,-58,32,0,0,0,6,100},
 [3]={292,1.75,1.05,.74,1,.60,1e9,0,1650,2600,C3(.24,.21,.18),C3(.46,.42,.36),C3(.26,.23,.09),C3(.40,.33,.14),C3(.055,.085,.04),C3(1.6,1.25,.85),C3(.26,.36,.58),C3(.62,.72,.84),.40,62,24,0,0,0,6,420},
@@ -55,7 +56,7 @@ static V shade(V p,float t,V d){V n=norm_(p.x,p.z);float h=mt(p.y),sl=n.y,n1=fbm
  float sh=samp(SH,p.x,p.z),ao=samp(AO,p.x,p.z);V ro=mixv(Z.r1,Z.r2,n1*.65f+n2*.35f);ro=mul(ro,.78f+.44f*ns(h*.018f+n1*7,p.x*7+p.z*5));
  float dh=(n1-.5f)*(Z.tree>0?Z.veg*.22f:0);
  c=mixv(ro,mixv(Z.g1,Z.g2,n1),ss(Z.veg+120,Z.veg-160,h+dh)*ss(.45,.68,sl));c=mixv(c,mul(Z.fo,.5f+n2*1.3f),ss(Z.tree+90,Z.tree-110,h+dh)*ss(.36,.56,sl));
- float sn=0;if(Z.w>0){V s=sat(p.x,p.z);float l=.3f*s.x+.6f*s.y+.1f*s.z,mn=fminf(s.x,fminf(s.y,s.z)),nu=ss(.42,.62,mn);if(Z.neigeSat&&h>Z.snow*.80f)sn=nu;V q=v(s.x*s.x,s.y*s.y,s.z*s.z);float gn=S==1||S==2||S==6?1.55f:S==5||S==7||S==11||S==3?1.75f:1.15f;q=mul(q,gn);if(S==1||S==2){q.z*=.50f;q.x*=1.45f;q=mul(q,.92f);}q=mul(q,.80f+.40f*n2);c=mixv(c,q,Z.w*(1-nu)*(in?1:.7f));if(S==14)c=mixv(c,ro,.0f);(void)l;}
+ float sn=0;if(Z.w>0){V s=sat(p.x,p.z);float l=.3f*s.x+.6f*s.y+.1f*s.z,mn=fminf(s.x,fminf(s.y,s.z)),nu=ss(.42,.62,mn);if(Z.neigeSat&&h>Z.snow*.80f)sn=nu;V q=v(s.x*s.x,s.y*s.y,s.z*s.z);float gn=S==1||S==2||S==6||S==15?1.55f:S==5||S==7||S==11||S==3?1.75f:1.15f;q=mul(q,gn);if(S==1||S==2||S==15){q.z*=.50f;q.x*=1.45f;q=mul(q,.92f);}q=mul(q,.80f+.40f*n2);c=mixv(c,q,Z.w*(1-nu)*(in?1:.7f));if(S==14)c=mixv(c,ro,.0f);(void)l;}
  sl=n0.y*.72f+n.y*.28f;float bd=.20f*(rid(p.x*70+S,p.z*70,6)-.42f)+.10f*(ns(h*.012f+n1*4,p.x*9)-.5f);if(S==6||S==5||S==7||S==11)bd=0;sl-=bd;float g=S==6?.10f*(rid(atan2f(p.z,p.x)*9,2,3)-.45f)*4200:0;
  if(Z.snow<1e8){float a=ss(Z.snow-150,Z.snow+350,h+(n1-.5f)*900*(Z.snow>0?1:0)+g)*ss(Z.ssl-.05f,Z.ssl+.05f,sl+.10f*(n2-.5f)+.10f*(n1-.5f));if(Z.neigeSat){float ro_=ss(Z.ssl-.12f,Z.ssl-.01f,sl+.08f*(n2-.5f));sn=S==11?fmaxf(sn,a*.8f)*ro_:fmaxf(sn*ro_,a);}else sn=a;c=mixv(c,v(.70,.75,.84),sn);}
  float nl=fmaxf(0,dot(n,sun));V L=add(mul(Z.sc,nl*sh*1.28f),mul(Z.am,ao*(.55f+.45f*n.y)));if(sn>.1f)L=add(L,mul(v(.05,.07,.12),ao*sn));c=v(c.x*L.x,c.y*L.y,c.z*L.z);return mixv(c,Z.fg,cl(f)*.92f);}
@@ -68,7 +69,7 @@ static void cadre(V o,V A,float ya,V B,float yb,V axe,float xa){V h=v(axe.x-o.x,
  for(int k=0;k<60;k++){float p=(lo+hi)/2;float u=tanf(tA-p),w=tanf(tB-p);f=(yb-ya)/(u-w);float y=.5f-u*f;if(y<ya)lo=p;else hi=p;}float p=(lo+hi)/2;V f3=v(h.x*cosf(p),sinf(p),h.z*cosf(p));cam(o,add(o,f3),f);
  // decalage lateral : tourne pour placer A en xa
  for(int k=0;k<8;k++){float X,Y;proj(A,&X,&Y);float e=(X-xa)*W/HH/foc;float c=cosf(e*.9f),s=sinf(e*.9f);V g=v(F.x*c+F.z*s,F.y,-F.x*s+F.z*c);cam(o,add(o,g),foc);}}
-int main(int a,char**g){S=atoi(g[1]);Z=T[S];W=atoi(g[2]);HH=atoi(g[3]);int A=atoi(g[4]);char fn[64];static const float km[15]={0,15,11,18,20,32,32,40,26,44,30,48,40,30,30};KM=km[S];EX=Z.ex;K=1/(KM*500);
+int main(int a,char**g){S=atoi(g[1]);Z=T[S];W=atoi(g[2]);HH=atoi(g[3]);int A=atoi(g[4]);char fn[64];static const float km[16]={0,15,11,18,20,32,32,40,26,44,30,48,40,30,30,20};KM=km[S];EX=Z.ex;K=1/(KM*500);
  float*B=malloc(sizeof(float)*N*N);SA=malloc(3*N*N);sprintf(fn,"data/%d.h2",S);FILE*f=fopen(fn,"rb");if(fread(B,4,N*N,f)!=N*N)return 1;fclose(f);sprintf(fn,"data/%d.sat",S);f=fopen(fn,"rb");if(fread(SA,3,N*N,f)!=N*N)return 1;fclose(f);
  #pragma omp parallel for
  for(int j=0;j<N;j++)for(int i=0;i<N;i++){int J=N-1-j;float h=B[J*N+i];float gx=(B[J*N+(i<N-2?i+2:i)]-B[J*N+(i>1?i-2:i)])/(KM*2),gy=(B[(J<N-2?J+2:J)*N+i]-B[(J>1?J-2:J)*N+i])/(KM*2);float s=fminf(1.4f,sqrtf(gx*gx+gy*gy));float x=2.f*i/(N-1)-1,z=2.f*j/(N-1)-1;
