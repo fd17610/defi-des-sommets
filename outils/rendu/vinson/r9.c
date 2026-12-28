@@ -68,13 +68,20 @@ static void cadre(V o,V A,float ya,V B,float yb,V axe,float xa){V h=v(axe.x-o.x,
  for(int k=0;k<60;k++){float p=(lo+hi)/2;float u=tanf(tA-p),w=tanf(tB-p);f=(yb-ya)/(u-w);float y=.5f-u*f;if(y<ya)lo=p;else hi=p;}float p=(lo+hi)/2;V f3=v(h.x*cosf(p),sinf(p),h.z*cosf(p));cam(o,add(o,f3),f);
  // decalage lateral : tourne pour placer A en xa
  for(int k=0;k<8;k++){float X,Y;proj(A,&X,&Y);float e=(X-xa)*W/HH/foc;float c=cosf(e*.9f),s=sinf(e*.9f);V g=v(F.x*c+F.z*s,F.y,-F.x*s+F.z*c);cam(o,add(o,g),foc);}}
+static float PN[4000][2];static int nN=0;static V sommetN;
+/* points choisis sur l'image d'ensemble, retrouves sur le relief */
+static void nouveau(void){static const float Q[][2]={{0.07f,0.925f},{0.155f,0.93f},{0.25f,0.915f},{0.35f,0.875f},{0.46f,0.835f},{0.56f,0.805f},{0.632f,0.76f},{0.622f,0.712f},{0.55f,0.688f},{0.475f,0.674f},{0.437f,0.636f},{0.462f,0.592f},{0.52f,0.56f},{0.583f,0.537f},{0.617f,0.497f},{0.602f,0.45f},{0.582f,0.41f},{0.579f,0.355f}};int n=sizeof Q/sizeof Q[0];static float X[64][2];int k=0;
+ for(int i=0;i<n;i++){V d=nrm(add(F,add(mul(R_,(Q[i][0]-.5f)*W/HH/foc),mul(U,(.5f-Q[i][1])/foc))));float t=hit(O,d,9);if(t<0){printf("rate %d\n",i);continue;}V p=add(O,mul(d,t));X[k][0]=p.x;X[k][1]=p.z;k++;}
+ X[k][0]=sommetN.x;X[k][1]=sommetN.z;k++;static float T_[4000][2];int m=0;
+ for(int i=0;i<k-1;i++)for(int q=0;q<14;q++){float t=q/14.f;for(int c=0;c<2;c++){float a=X[i?i-1:0][c],b=X[i][c],e=X[i+1][c],f=X[i+2<k?i+2:k-1][c];T_[m][c]=b+.5f*t*((e-a)+t*((2*a-5*b+4*e-f)+t*(3*(b-e)+f-a)));}m++;}
+ T_[m][0]=sommetN.x;T_[m][1]=sommetN.z;m++;for(int i=0;i<m;i++){PN[m-1-i][0]=T_[i][0];PN[m-1-i][1]=T_[i][1];}nN=m;}
 int main(int a,char**g){S=atoi(g[1]);Z=T[S];W=atoi(g[2]);HH=atoi(g[3]);int A=atoi(g[4]);char fn[64];static const float km[15]={0,15,11,18,20,32,32,40,26,15,30,48,40,30,30};KM=km[S];EX=Z.ex;K=1/(KM*500);
  float*B=malloc(sizeof(float)*N*N);SA=malloc(3*N*N);sprintf(fn,"data/%d.h2",S);FILE*f=fopen(fn,"rb");if(fread(B,4,N*N,f)!=N*N)return 1;fclose(f);sprintf(fn,"data/%d.sat",S);f=fopen(fn,"rb");if(fread(SA,3,N*N,f)!=N*N)return 1;fclose(f);
  #pragma omp parallel for
  for(int j=0;j<N;j++)for(int i=0;i<N;i++){int J=N-1-j;float h=B[J*N+i];float gx=(B[J*N+(i<N-2?i+2:i)]-B[J*N+(i>1?i-2:i)])/(KM*2),gy=(B[(J<N-2?J+2:J)*N+i]-B[(J>1?J-2:J)*N+i])/(KM*2);float s=fminf(1.4f,sqrtf(gx*gx+gy*gy));float x=2.f*i/(N-1)-1,z=2.f*j/(N-1)-1;
   float dt=(rid(x*44+S,z*44,5)-.42f)*Z.det*2.6f*(.15f+s)+(fbm(x*150,z*150,3)-.5f)*Z.det*.7f*(.2f+s);if(Z.mer&&h<2){h=0;dt=0;}H[j*N+i]=(h+dt)*K*EX;if(H[j*N+i]<0)H[j*N+i]=0;}
  V top=v(0,0,0);for(int j=0;j<N;j++)for(int i=0;i<N;i++){float x=2.f*i/(N-1)-1,z=2.f*j/(N-1)-1;if(hypotf(x,z)<(S==9?.25:.08)&&H[j*N+i]>top.y)top=v(x,H[j*N+i],z);}Hmax=top.y;for(int i=0;i<N*N;i++)if(H[i]>Hmax)Hmax=H[i];
- V dc=dirA(Z.az);{V s=dirA(Z.az+Z.sa);float e=Z.se*.0174533f;sun=nrm(v(s.x*cosf(e),sinf(e),s.z*cosf(e)));}
+ sommetN=top; V dc=dirA(Z.az);{V s=dirA(Z.az+Z.sa);float e=Z.se*.0174533f;sun=nrm(v(s.x*cosf(e),sinf(e),s.z*cosf(e)));}
  #pragma omp parallel for schedule(dynamic,8)
  for(int j=0;j<N;j++)for(int i=0;i<N;i++){float x=2.f*i/(N-1)-1,z=2.f*j/(N-1)-1,h=H[j*N+i],m=1;for(float t=.004;t<1.1;t*=1.10f){float q=samp(H,x+sun.x*t,z+sun.z*t);if(fabsf(x+sun.x*t)>1||fabsf(z+sun.z*t)>1)break;m=fminf(m,.5f+(h+sun.y*t-q)/t*26);if(m<0)break;}SH[j*N+i]=cl(m);
   float s=0;for(int k=0;k<10;k++){float an=k*.6283f,b=0;for(float t=.004;t<.25;t*=1.7f)b=fmaxf(b,(samp(H,x+cosf(an)*t,z+sinf(an)*t)-h)/t);s+=1-b/sqrtf(1+b*b);}AO[j*N+i]=powf(s/10,1.4f);}
@@ -111,7 +118,7 @@ int main(int a,char**g){S=atoi(g[1]);Z=T[S];W=atoi(g[2]);HH=atoi(g[3]);int A=ato
   if(c){ // camera rapprochee : cible sur le sentier, sommet en haut
    float ht=c==1?.62f:.30f,h0=samp(H,P[np-1][0],P[np-1][1]),ho=h0+(top.y-h0)*ht;int i=np-1;while(i>0&&samp(H,P[i][0],P[i][1])<ho)i--;V ci=v(P[i][0],0,P[i][1]);ci.y=samp(H,ci.x,ci.z);V dd=nrm(v(ci.x-top.x,0,ci.z-top.z));V mx_=nrm(add(mul(dc,1.0f),mul(dd,.55f)));float dist=Z.d*(c==1?.52f:.62f);V o=add(ci,mul(mx_,dist));o.y=ci.y+(top.y-h0)*(c==1?.20f:.34f);o.y=fmaxf(o.y,samp(H,o.x,o.z)+.03f);for(int r=0;r<3;r++)for(float t=.04;t<.92;t+=.04){V q=add(o,mul(add(ci,mul(o,-1)),t));float g2=samp(H,q.x,q.z)+.008f-q.y;if(g2>0)o.y+=g2/(1-t)*.6f;}
    V ax=mixv(ci,top,.35f);cadre(o,top,c==1?.17f:.13f,ci,.60f,ax,.56f);float X,Y;proj(ci,&X,&Y);if(X<.38||X>.74){float e=(X-(X<.38?.42f:.70f))*W/HH/foc;float cc=cosf(e*.9f),s=sinf(e*.9f);V g3=v(F.x*cc+F.z*s,F.y,-F.x*s+F.z*cc);cam(O,add(O,g3),foc);}}
-  sprintf(fn,"o/path%d_%d.txt",S,c);f=fopen(fn,"w");int nv=0,nt=0;for(int i=np-1;i>0;i--)for(int k=0;k<4;k++){float t=k/4.f,x=P[i][0]*(1-t)+P[i-1][0]*t,z=P[i][1]*(1-t)+P[i-1][1]*t;V p=v(x,samp(H,x,z)+.0012f,z);float X=-9,Y=-9;int q=proj(p,&X,&Y),w=vis(p);nt++;nv+=w;fprintf(f,"%.5f %.5f %.1f %d\n",X,Y,mt(p.y),q&&w);}fclose(f);
+  if(c==0)nouveau();static float G0[4000][2];memcpy(G0,P,sizeof P);int n0=np;if(nN){memcpy(P,PN,sizeof P);np=nN;}sprintf(fn,"o/path%d_%d.txt",S,c);f=fopen(fn,"w");int nv=0,nt=0;for(int i=np-1;i>0;i--)for(int k=0;k<4;k++){float t=k/4.f,x=P[i][0]*(1-t)+P[i-1][0]*t,z=P[i][1]*(1-t)+P[i-1][1]*t;V p=v(x,samp(H,x,z)+.0012f,z);float X=-9,Y=-9;int q=proj(p,&X,&Y),w=vis(p);nt++;nv+=w;fprintf(f,"%.5f %.5f %.1f %d\n",X,Y,mt(p.y),q&&w);}fclose(f);memcpy(P,G0,sizeof P);np=n0;
   float X=0,Y=0;V cr=top;if(S==4){cr=v(.0225f,0,0);cr.y=samp(H,.0225f+dc.x*.04f,dc.z*.04f);}proj(cr,&X,&Y);printf("%d cam%d sommet %.3f %.3f foc %.2f sentier visible %d%% np %d depart %.0f m\n",S,c,X,Y,foc,100*nv/nt,np,mt(samp(H,P[np-1][0],P[np-1][1])));fflush(stdout);
   unsigned char*Bb=malloc(W*HH*4),*G=malloc(W*HH);
   #pragma omp parallel for schedule(dynamic,4)
