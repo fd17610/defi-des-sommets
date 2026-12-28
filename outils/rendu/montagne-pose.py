@@ -1,7 +1,7 @@
 # pose des images generees sur le vrai contour. usage : poser.py numero dossier
 import cv2,numpy as np,sys,os,glob,itertools
 from PIL import Image
-CHAUD={12:-.35}   # 1 = versants rechauffes, negatif = image recue trop jaune, on la refroidit
+CHAUD={12:-.35,8:.3,9:-.25,10:-.4,11:0}   # 1 = versants rechauffes, negatif = image recue trop jaune, on la refroidit
 W,H=2400,1350;SRC='/home/claude/defi/pack/';OUT=sys.argv[3]
 sil=lambda z:np.argmax(np.vstack([z>.5,np.ones((1,z.shape[1]),bool)]),0).astype(np.float32)
 def cle(f):
@@ -23,7 +23,7 @@ for (i,a,B,d),f,k,e in zip(C,F,P,E):
     if n==14 and k==0:   # tache violette de la brume, bord gauche : reprise des couleurs voisines
         t=(ex[500:760,:260]>14)&(a[500:760,:260]>.05);t=cv2.dilate(t.astype(np.uint8),np.ones((25,25))).astype(np.float32);q=R[500:760,:260].astype(np.float32);t[178:]=0;w=(1-t)*(a[500:760,:260]>.97);A=np.dstack([cv2.GaussianBlur(q[...,j]*w,(0,0),16) for j in(0,1,2)])/np.maximum(cv2.GaussianBlur(w.astype(np.float32),(0,0),16),1e-4)[...,None]
         t=cv2.GaussianBlur(t,(0,0),5)[...,None];R[500:760,:260]=q*(1-t)+np.clip(A,0,255)*t;a[500:760,:260]=np.where(t[...,0]>.5,np.clip(a[500:760,:260]*1.0,0,1),a[500:760,:260])
-    pm=np.dstack([R*a[...,None],a*255]).astype(np.float32);pm=np.clip(cv2.warpAffine(pm,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE),0,255);al=pm[...,3:]
+    pm=np.dstack([R*a[...,None],a*255]).astype(np.float32);pm=np.clip(cv2.warpAffine(pm,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT),0,255);al=pm[...,3:]
     dd=np.abs(sil(al[...,0]/255)-sil(o));print(n,os.path.basename(f)[:40],d[:2],'-> vue',k,'ecart brut',e[k].round(1),'apres',dd.mean().round(1),'p98',np.percentile(dd,98).round(0),'fond',B)
     c=np.clip(pm[...,:3]/np.maximum(al/255,1e-2),0,255);l=c@np.array([.3,.59,.11],np.float32);b=np.clip((c[...,2]-c[...,0])/60,0,1)[...,None]   # lumiere de cinema : or garde, ombres bleues calmees
     if n>=8:   # neige : ombres bleues gardees, versants au soleil rechauffes
