@@ -1,6 +1,7 @@
 # pose des images generees sur le vrai contour. usage : poser.py numero dossier
 import cv2,numpy as np,sys,os,glob,itertools
 from PIL import Image
+CHAUD={12:-.35}   # 1 = versants rechauffes, negatif = image recue trop jaune, on la refroidit
 W,H=2400,1350;SRC='/home/claude/defi/pack/';OUT=sys.argv[3]
 sil=lambda z:np.argmax(np.vstack([z>.5,np.ones((1,z.shape[1]),bool)]),0).astype(np.float32)
 def cle(f):
@@ -26,6 +27,6 @@ for (i,a,B,d),f,k,e in zip(C,F,P,E):
     dd=np.abs(sil(al[...,0]/255)-sil(o));print(n,os.path.basename(f)[:40],d[:2],'-> vue',k,'ecart brut',e[k].round(1),'apres',dd.mean().round(1),'p98',np.percentile(dd,98).round(0),'fond',B)
     c=np.clip(pm[...,:3]/np.maximum(al/255,1e-2),0,255);l=c@np.array([.3,.59,.11],np.float32);b=np.clip((c[...,2]-c[...,0])/60,0,1)[...,None]   # lumiere de cinema : or garde, ombres bleues calmees
     if n>=8:   # neige : ombres bleues gardees, versants au soleil rechauffes
-        v=np.clip((l-70)/110,0,1)[...,None]*(1-b);c=l[...,None]+(c-l[...,None])*(1.05-.35*b);c*=1+v*np.array([.07,.0,-.17])
+        v=np.clip((l-70)/110,0,1)[...,None]*(1-b);v*=CHAUD.get(n,1);c=l[...,None]+(c-l[...,None])*((1.05 if CHAUD.get(n,1)>0 else .8)-.35*b*(CHAUD.get(n,1)>0));c*=1+v*np.array([.07,.0,-.17])
     else: c=l[...,None]+(c-l[...,None])*(.92-.5*b);c*=np.array([.98,.99,1.04])
     Image.fromarray(np.dstack([np.clip(c,0,255),al]).round().astype(np.uint8)).save(f'{OUT}/{n}-{k}.webp',quality=84,method=6)
