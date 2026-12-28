@@ -19,8 +19,13 @@ for (i,a,B,d),f,k,e in zip(C,F,P,E):
     try: _,M=cv2.findTransformECC(cv2.GaussianBlur(o.astype(np.float32),(0,0),8)[::2,::2],cv2.GaussianBlur(a.astype(np.float32),(0,0),8)[::2,::2],M,cv2.MOTION_AFFINE,(3,300,1e-7),None,5);M[:,2]*=2
     except cv2.error: print('  recalage impossible')
     R=(i-(1-a[...,None])*B)/np.maximum(a[...,None],.1);R=np.clip(R,0,255);ex=np.clip(np.minimum(R[...,0],R[...,2])-R[...,1],0,255);z=cv2.dilate((a<.99).astype(np.uint8),np.ones((13,13)));R[...,0]-=ex*z;R[...,2]-=ex*z
+    if n==14 and k==0:   # tache violette de la brume, bord gauche : reprise des couleurs voisines
+        t=(ex[500:760,:260]>14)&(a[500:760,:260]>.05);t=cv2.dilate(t.astype(np.uint8),np.ones((25,25))).astype(np.float32);q=R[500:760,:260].astype(np.float32);t[178:]=0;w=(1-t)*(a[500:760,:260]>.97);A=np.dstack([cv2.GaussianBlur(q[...,j]*w,(0,0),16) for j in(0,1,2)])/np.maximum(cv2.GaussianBlur(w.astype(np.float32),(0,0),16),1e-4)[...,None]
+        t=cv2.GaussianBlur(t,(0,0),5)[...,None];R[500:760,:260]=q*(1-t)+np.clip(A,0,255)*t;a[500:760,:260]=np.where(t[...,0]>.5,np.clip(a[500:760,:260]*1.0,0,1),a[500:760,:260])
     pm=np.dstack([R*a[...,None],a*255]).astype(np.float32);pm=np.clip(cv2.warpAffine(pm,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE),0,255);al=pm[...,3:]
     dd=np.abs(sil(al[...,0]/255)-sil(o));print(n,os.path.basename(f)[:40],d[:2],'-> vue',k,'ecart brut',e[k].round(1),'apres',dd.mean().round(1),'p98',np.percentile(dd,98).round(0),'fond',B)
     c=np.clip(pm[...,:3]/np.maximum(al/255,1e-2),0,255);l=c@np.array([.3,.59,.11],np.float32);b=np.clip((c[...,2]-c[...,0])/60,0,1)[...,None]   # lumiere de cinema : or garde, ombres bleues calmees
-    c=l[...,None]+(c-l[...,None])*(.88-.5*b);c*=np.array([.98,.99,1.04])
+    if n>=8:   # neige : ombres bleues gardees, versants au soleil rechauffes
+        v=np.clip((l-70)/110,0,1)[...,None]*(1-b);c=l[...,None]+(c-l[...,None])*(1.05-.35*b);c*=1+v*np.array([.07,.0,-.17])
+    else: c=l[...,None]+(c-l[...,None])*(.92-.5*b);c*=np.array([.98,.99,1.04])
     Image.fromarray(np.dstack([np.clip(c,0,255),al]).round().astype(np.uint8)).save(f'{OUT}/{n}-{k}.webp',quality=84,method=6)
